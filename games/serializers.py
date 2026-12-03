@@ -1,8 +1,10 @@
+from django.utils import timezone
 from rest_framework import serializers
 
 from .models import Game, Developer, Platform
 
 class DeveloperSerializer(serializers.ModelSerializer):
+    founded_year = serializers.IntegerField(required=False, allow_null=True)
 
     class Meta:
         model = Developer
@@ -13,6 +15,19 @@ class DeveloperSerializer(serializers.ModelSerializer):
             "country",
             "founded_year",
         ]
+
+    def validate_name(self, value):
+        if not value.strip():
+            raise serializers.ValidationError("Имя не может быть пустым.")
+        return value.strip()
+
+    def validate_founded_year(self, value):
+        current_year = timezone.localdate().year
+        if value is not None and not 1900 <= value <= current_year:
+            raise serializers.ValidationError(
+                f"Год должен быть от 1900 до {current_year}."
+            )
+        return value
 
 class PlatformSerializer(serializers.ModelSerializer):
 

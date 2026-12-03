@@ -12,8 +12,8 @@ from rest_framework.views import APIView
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
 
-from .models import Game, Platform
-from .serializers import GameSerializer
+from .models import Developer, Game, Platform
+from .serializers import DeveloperSerializer, GameSerializer
 
 logger = logging.getLogger(__name__)
 CACHE_TTL = 60
@@ -122,6 +122,23 @@ class GameViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         serializer.save()
         logger.info("Создана игра")
+        invalidate_games_cache()
+
+    def perform_update(self, serializer):
+        serializer.save()
+        invalidate_games_cache()
+
+    def perform_destroy(self, instance):
+        instance.delete()
+        invalidate_games_cache()
+
+
+class DeveloperViewSet(viewsets.ModelViewSet):
+    queryset = Developer.objects.all()
+    serializer_class = DeveloperSerializer
+
+    def perform_create(self, serializer):
+        serializer.save()
         invalidate_games_cache()
 
     def perform_update(self, serializer):
